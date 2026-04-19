@@ -1,0 +1,1423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Differential Calculus Explorer</title>
+<script src="https://cdn.plot.ly/plotly-2.35.0.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}]})"></script>
+<style>
+  :root {
+    --bg: #0f0f13;
+    --surface: #1a1a24;
+    --border: #2a2a3a;
+    --text: #e0e0e8;
+    --muted: #8888a0;
+    --accent: #6c8cff;
+    --accent2: #ff6c8c;
+    --accent3: #6cffc8;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  header {
+    text-align: center;
+    padding: 3rem 1rem 1.5rem;
+    background: linear-gradient(180deg, #16162a 0%, var(--bg) 100%);
+  }
+
+  header h1 {
+    font-size: 2.4rem;
+    font-weight: 300;
+    letter-spacing: 0.04em;
+    background: linear-gradient(135deg, var(--accent), var(--accent3));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  header p {
+    color: var(--muted);
+    font-size: 1.05rem;
+    margin-top: 0.5rem;
+    max-width: 640px;
+    margin-inline: auto;
+  }
+
+  .section-nav {
+    display: flex;
+    justify-content: center;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+    padding: 1.2rem 1rem 0.5rem;
+    max-width: 1100px;
+    margin: 0 auto;
+    position: sticky;
+    top: 0;
+    background: rgba(15,15,19,0.92);
+    backdrop-filter: blur(6px);
+    z-index: 10;
+  }
+
+  .section-nav button {
+    background: var(--surface);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 0.45rem 1rem;
+    border-radius: 999px;
+    font-size: 0.88rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'Courier New', monospace;
+  }
+
+  .section-nav button:hover {
+    border-color: var(--accent);
+    color: var(--text);
+  }
+
+  .section-nav button.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+
+  .card {
+    max-width: 1100px;
+    margin: 1.5rem auto 2rem;
+    padding: 0 1rem;
+  }
+
+  .card-inner {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  .card-header {
+    padding: 1.5rem 2rem 0.5rem;
+  }
+
+  .card-header h2 {
+    font-size: 1.35rem;
+    font-weight: 400;
+  }
+
+  .card-header .section-tag {
+    color: var(--accent);
+    font-family: 'Courier New', monospace;
+    font-size: 0.82rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 0.2rem;
+  }
+
+  .card-header .description {
+    color: var(--muted);
+    font-size: 0.92rem;
+    margin-top: 0.6rem;
+  }
+
+  .card-header .formula-block {
+    margin-top: 0.7rem;
+    padding: 0.6rem 0.8rem;
+    background: rgba(108,140,255,0.07);
+    border-left: 2px solid var(--accent);
+    border-radius: 4px;
+    overflow-x: auto;
+  }
+
+  .plot-container {
+    width: 100%;
+    height: 460px;
+  }
+
+  .controls-row {
+    padding: 0.75rem 2rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    border-top: 1px solid var(--border);
+  }
+
+  .controls-row:first-of-type { border-top: none; }
+
+  .controls-row label {
+    font-size: 0.86rem;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .controls-row input[type="range"] {
+    flex: 1;
+    min-width: 140px;
+    accent-color: var(--accent);
+    height: 4px;
+  }
+
+  .controls-row .val {
+    font-family: 'Courier New', monospace;
+    color: var(--accent);
+    min-width: 4.5rem;
+    text-align: right;
+    font-size: 0.95rem;
+  }
+
+  .pill-group {
+    display: flex;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+  }
+
+  .pill-group button {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 0.35rem 0.9rem;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'Courier New', monospace;
+  }
+
+  .pill-group button:hover {
+    border-color: var(--accent);
+    color: var(--text);
+  }
+
+  .pill-group button.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+
+  .read-out {
+    padding: 0.75rem 2rem 1.25rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+    font-family: 'Courier New', monospace;
+  }
+
+  .read-out .hl { color: var(--accent3); }
+  .read-out .hl2 { color: var(--accent2); }
+
+  .legend-hint {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.82rem;
+    padding: 1rem 1rem 2rem;
+  }
+
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.8rem;
+    padding: 2rem 1rem 3rem;
+    border-top: 1px solid var(--border);
+    margin-top: 2rem;
+  }
+
+  @media (max-width: 600px) {
+    header h1 { font-size: 1.6rem; }
+    .plot-container { height: 340px; }
+    .card-header { padding: 1rem 1rem 0.4rem; }
+    .controls-row { padding: 0.6rem 1rem; }
+    .read-out { padding: 0.6rem 1rem 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Differential Calculus Explorer</h1>
+  <p>An interactive tour of single-variable differential calculus — from epsilon–delta limits to tangent lines and concavity.</p>
+</header>
+
+<div class="section-nav" id="section-nav"></div>
+
+<!-- ============================================================ -->
+<!-- Section 1 - Limits                                           -->
+<!-- ============================================================ -->
+<div class="card" id="card-limits">
+  <div class="card-inner">
+    <div class="card-header">
+      <div class="section-tag">1 — Limits</div>
+      <h2>The epsilon–delta definition</h2>
+      <div class="description">
+        A limit $\lim_{x\to c} f(x) = L$ means: for every $\varepsilon &gt; 0$ you name, I can supply a $\delta &gt; 0$ so that whenever $0 &lt; |x-c| &lt; \delta$, we have $|f(x) - L| &lt; \varepsilon$. Pick a function, set a tolerance $\varepsilon$ with the slider, and the visualisation finds the largest strip width $\delta$ that works.
+      </div>
+      <div class="formula-block">
+        $$\forall \varepsilon > 0 \;\; \exists \delta > 0 : \; 0 < |x - c| < \delta \;\Longrightarrow\; |f(x) - L| < \varepsilon$$
+      </div>
+    </div>
+    <div class="controls-row">
+      <label>Function</label>
+      <div class="pill-group" id="lim-fn-pills"></div>
+    </div>
+    <div class="plot-container" id="plot-limits"></div>
+    <div class="controls-row">
+      <label>&epsilon;</label>
+      <input type="range" id="eps-slider" min="0.02" max="1.0" step="0.005" value="0.3">
+      <span class="val" id="eps-val">0.300</span>
+    </div>
+    <div class="read-out" id="lim-readout"></div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- Section 2 - Derivative as a limit                            -->
+<!-- ============================================================ -->
+<div class="card" id="card-deriv">
+  <div class="card-inner">
+    <div class="card-header">
+      <div class="section-tag">2 — The derivative as a limit</div>
+      <h2>From secant to tangent</h2>
+      <div class="description">
+        The derivative of $f$ at $a$ is the limit of secant slopes as the second point slides in. Choose a function and a base point $a$; shrink $h$ towards zero and watch the secant line rotate onto the tangent line, while the numerical slope converges to $f'(a)$.
+      </div>
+      <div class="formula-block">
+        $$f'(a) \;=\; \lim_{h \to 0} \frac{f(a+h) - f(a)}{h}$$
+      </div>
+    </div>
+    <div class="controls-row">
+      <label>Function</label>
+      <div class="pill-group" id="dv-fn-pills"></div>
+    </div>
+    <div class="plot-container" id="plot-deriv"></div>
+    <div class="controls-row">
+      <label>Base point $a$</label>
+      <input type="range" id="dv-a" min="-3" max="3" step="0.05" value="1">
+      <span class="val" id="dv-a-val">1.00</span>
+    </div>
+    <div class="controls-row">
+      <label>log&#8322; h</label>
+      <input type="range" id="dv-h" min="-6" max="0.3" step="0.02" value="0">
+      <span class="val" id="dv-h-val">1.000</span>
+    </div>
+    <div class="read-out" id="dv-readout"></div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- Section 3 - Rules of differentiation                         -->
+<!-- ============================================================ -->
+<div class="card" id="card-rules">
+  <div class="card-inner">
+    <div class="card-header">
+      <div class="section-tag">3 — Rules of differentiation</div>
+      <h2>Sum, product, quotient, chain</h2>
+      <div class="description">
+        The four workhorse rules let us differentiate almost anything built from elementary pieces. Pick an example and overlay the plot of $f$ with $f'$ in a contrasting colour to see how the rule plays out visually.
+      </div>
+      <div class="formula-block">
+        $$(u+v)' = u' + v' \qquad (uv)' = u'v + uv'$$
+        $$\left(\frac{u}{v}\right)' = \frac{u'v - uv'}{v^{2}} \qquad (u\circ v)' = u'(v)\,v'$$
+      </div>
+    </div>
+    <div class="controls-row">
+      <label>Example</label>
+      <div class="pill-group" id="rules-pills"></div>
+    </div>
+    <div class="plot-container" id="plot-rules"></div>
+    <div class="read-out" id="rules-readout"></div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- Section 4 - L'Hopital's rule                                 -->
+<!-- ============================================================ -->
+<div class="card" id="card-lhopital">
+  <div class="card-inner">
+    <div class="card-header">
+      <div class="section-tag">4 &mdash; L&rsquo;H&ocirc;pital&rsquo;s rule</div>
+      <h2>Resolving indeterminate forms</h2>
+      <div class="description">
+        When a quotient $f/g$ hits an indeterminate form $0/0$ or $\infty/\infty$ at $x=c$, the limit often equals the limit of $f'/g'$ instead. Pick an example and compare the two ratios as $x$ approaches the singular point.
+      </div>
+      <div class="formula-block">
+        $$\lim_{x\to c}\frac{f(x)}{g(x)} \;=\; \lim_{x\to c}\frac{f'(x)}{g'(x)} \qquad \text{(when the right-hand limit exists)}$$
+      </div>
+    </div>
+    <div class="controls-row">
+      <label>Example</label>
+      <div class="pill-group" id="lh-pills"></div>
+    </div>
+    <div class="plot-container" id="plot-lhopital"></div>
+    <div class="read-out" id="lh-readout"></div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- Section 5 - Extrema and concavity                            -->
+<!-- ============================================================ -->
+<div class="card" id="card-extrema">
+  <div class="card-inner">
+    <div class="card-header">
+      <div class="section-tag">5 — Extrema and concavity</div>
+      <h2>Where $f'$ and $f''$ change sign</h2>
+      <div class="description">
+        Critical points sit at $f'(x) = 0$, inflection points at $f''(x) = 0$. The sign of $f'$ tells you whether $f$ is rising or falling; the sign of $f''$ tells you whether it is concave up or down. Regions where $f'&gt;0$ are shaded green; regions where $f'&lt;0$ are shaded pink.
+      </div>
+      <div class="formula-block">
+        $$f'(x_{0}) = 0,\;\; f''(x_{0}) > 0 \;\Rightarrow\; \text{local min}$$
+        $$f'(x_{0}) = 0,\;\; f''(x_{0}) < 0 \;\Rightarrow\; \text{local max}$$
+      </div>
+    </div>
+    <div class="controls-row">
+      <label>Example</label>
+      <div class="pill-group" id="ext-pills"></div>
+    </div>
+    <div class="plot-container" id="plot-extrema"></div>
+    <div class="read-out" id="ext-readout"></div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- Section 6 - Differentials and linearisation                  -->
+<!-- ============================================================ -->
+<div class="card" id="card-linear">
+  <div class="card-inner">
+    <div class="card-header">
+      <div class="section-tag">6 — Differentials and linearisation</div>
+      <h2>The tangent line is a first-order approximation</h2>
+      <div class="description">
+        Near a point $a$, the best linear approximation of $f$ is $L(x) = f(a) + f'(a)(x-a)$. The error $f(x) - L(x)$ vanishes faster than $x-a$ as $x \to a$. Drag the base point and watch how the linearisation tracks the function locally — and how quickly the approximation error grows away from $a$.
+      </div>
+      <div class="formula-block">
+        $$L(x) = f(a) + f'(a)(x - a), \qquad f(x) - L(x) = O\!\left((x-a)^{2}\right)$$
+      </div>
+    </div>
+    <div class="controls-row">
+      <label>Function</label>
+      <div class="pill-group" id="lin-pills"></div>
+    </div>
+    <div class="plot-container" id="plot-linear"></div>
+    <div class="controls-row">
+      <label>Base point $a$</label>
+      <input type="range" id="lin-a" min="-3" max="3" step="0.02" value="1">
+      <span class="val" id="lin-a-val">1.00</span>
+    </div>
+    <div class="plot-container" id="plot-linear-err" style="height:220px;"></div>
+    <div class="read-out" id="lin-readout"></div>
+  </div>
+</div>
+
+<div class="legend-hint">Drag to pan · Scroll to zoom · Double-click to reset</div>
+
+<footer>
+  Part of a wider mathematics series — built with Plotly.js and KaTeX.
+</footer>
+
+<script>
+// ==================================================================
+//  Shared utilities
+// ==================================================================
+
+function linspace(a, b, n) {
+  const arr = [];
+  const step = (b - a) / (n - 1);
+  for (let i = 0; i < n; i++) arr.push(a + i * step);
+  return arr;
+}
+
+function clamp(arr, lo, hi) {
+  return arr.map(y => (y == null || !isFinite(y) || y < lo || y > hi) ? null : y);
+}
+
+// Central-difference numerical derivative (for visual overlays only)
+function numDeriv(f, x, h) {
+  h = h || 1e-4;
+  return (f(x + h) - f(x - h)) / (2 * h);
+}
+
+function numDeriv2(f, x, h) {
+  h = h || 1e-3;
+  return (f(x + h) - 2 * f(x) + f(x - h)) / (h * h);
+}
+
+const LAYOUT_BASE = {
+  paper_bgcolor: 'transparent',
+  plot_bgcolor: 'rgba(0,0,0,0)',
+  font: { color: '#c0c0d0', family: 'Segoe UI, system-ui, sans-serif', size: 12 },
+  margin: { l: 50, r: 20, t: 10, b: 40 },
+  xaxis: {
+    gridcolor: 'rgba(255,255,255,0.06)',
+    zerolinecolor: 'rgba(255,255,255,0.15)',
+    zerolinewidth: 1,
+  },
+  yaxis: {
+    gridcolor: 'rgba(255,255,255,0.06)',
+    zerolinecolor: 'rgba(255,255,255,0.15)',
+    zerolinewidth: 1,
+  },
+  legend: {
+    bgcolor: 'rgba(15,15,19,0.75)',
+    bordercolor: 'rgba(255,255,255,0.1)',
+    borderwidth: 1,
+    font: { size: 11 },
+    x: 1, xanchor: 'right', y: 1,
+  },
+  dragmode: 'pan',
+};
+
+const PLOT_CFG = { responsive: true, scrollZoom: true, displayModeBar: false };
+
+const COLOUR = {
+  fn: '#ff6c8c',
+  fn2: '#6cffc8',
+  tangent: '#6c8cff',
+  secant: '#ffc86c',
+  strip: 'rgba(108,140,255,0.15)',
+  stripEps: 'rgba(255,108,140,0.12)',
+  critical: '#ff6c8c',
+  inflection: '#ffc86c',
+  pos: 'rgba(108,255,200,0.12)',
+  neg: 'rgba(255,108,140,0.12)',
+  err: '#ffc86c',
+  deriv: '#6cffc8',
+};
+
+// ==================================================================
+//  Section 1 — Limits (epsilon-delta)
+// ==================================================================
+
+const LIMIT_FNS = [
+  {
+    id: 'sinc', name: 'sin(x)/x at 0',
+    f: x => x === 0 ? 1 : Math.sin(x) / x,
+    c: 0, L: 1, xRange: [-3, 3], yRange: [-0.2, 1.3],
+    note: 'Removable discontinuity; limit equals 1.',
+  },
+  {
+    id: '1mcos', name: '(1 − cos x)/x² at 0',
+    f: x => x === 0 ? 0.5 : (1 - Math.cos(x)) / (x * x),
+    c: 0, L: 0.5, xRange: [-3, 3], yRange: [-0.1, 0.9],
+    note: 'Classic quadratic-order vanish; limit equals 1/2.',
+  },
+  {
+    id: 'exp', name: '(eˣ − 1)/x at 0',
+    f: x => x === 0 ? 1 : (Math.exp(x) - 1) / x,
+    c: 0, L: 1, xRange: [-2.5, 2.5], yRange: [0, 4],
+    note: 'Defines the base of the natural log; limit equals 1.',
+  },
+  {
+    id: 'jump', name: 'Jump discontinuity',
+    f: x => x < 0 ? -1 : (x === 0 ? 0 : 1),
+    c: 0, L: null, xRange: [-2, 2], yRange: [-1.5, 1.5],
+    note: 'Left limit is −1, right limit is +1 — the two-sided limit does not exist.',
+    twoSided: false,
+  },
+  {
+    id: 'osc', name: 'sin(1/x) at 0',
+    f: x => x === 0 ? 0 : Math.sin(1 / x),
+    c: 0, L: null, xRange: [-0.5, 0.5], yRange: [-1.3, 1.3],
+    note: 'Oscillates infinitely often near zero — no limit, so no δ works.',
+    twoSided: false,
+  },
+];
+
+const limState = { fn: LIMIT_FNS[0], eps: 0.3 };
+
+function findDelta(fn, eps) {
+  // Scan outward from c; find the largest r such that |f(x) - L| < eps for all 0<|x-c|<r
+  if (fn.L == null) return null;
+  const maxR = Math.min(fn.c - fn.xRange[0], fn.xRange[1] - fn.c);
+  const N = 4000;
+  let delta = maxR;
+  for (let i = 1; i <= N; i++) {
+    const r = i * maxR / N;
+    // Sample a ring of points on either side
+    for (const sign of [-1, 1]) {
+      const x = fn.c + sign * r;
+      if (x === fn.c) continue;
+      let v;
+      try { v = fn.f(x); } catch { v = NaN; }
+      if (!isFinite(v) || Math.abs(v - fn.L) >= eps) {
+        delta = Math.min(delta, r);
+        return delta;
+      }
+    }
+  }
+  return delta;
+}
+
+function renderLimit() {
+  const fn = limState.fn;
+  const eps = limState.eps;
+  const xs = linspace(fn.xRange[0], fn.xRange[1], 1000);
+  const ys = xs.map(x => {
+    try { const v = fn.f(x); return isFinite(v) ? v : null; } catch { return null; }
+  });
+
+  const traces = [];
+
+  // Epsilon horizontal strip around L
+  if (fn.L != null) {
+    traces.push({
+      x: [fn.xRange[0], fn.xRange[0], fn.xRange[1], fn.xRange[1]],
+      y: [fn.L - eps, fn.L + eps, fn.L + eps, fn.L - eps],
+      fill: 'toself', fillcolor: COLOUR.stripEps,
+      line: { color: 'transparent' },
+      name: `|f − L| < ε`, hoverinfo: 'skip',
+    });
+  }
+
+  // Delta strip around c
+  const delta = findDelta(fn, eps);
+  if (delta != null && delta > 0) {
+    traces.push({
+      x: [fn.c - delta, fn.c - delta, fn.c + delta, fn.c + delta],
+      y: [fn.yRange[0] - 5, fn.yRange[1] + 5, fn.yRange[1] + 5, fn.yRange[0] - 5],
+      fill: 'toself', fillcolor: COLOUR.strip,
+      line: { color: 'transparent' },
+      name: `|x − c| < δ`, hoverinfo: 'skip',
+    });
+  }
+
+  // The function
+  traces.push({
+    x: xs, y: clamp(ys, fn.yRange[0] - 10, fn.yRange[1] + 10),
+    mode: 'lines', line: { color: COLOUR.fn, width: 2.5 },
+    name: fn.name, connectgaps: false,
+  });
+
+  // The limit L (dashed horizontal)
+  if (fn.L != null) {
+    traces.push({
+      x: [fn.xRange[0], fn.xRange[1]], y: [fn.L, fn.L],
+      mode: 'lines', line: { color: COLOUR.tangent, width: 1.2, dash: 'dash' },
+      name: `L = ${fn.L}`, hoverinfo: 'skip',
+    });
+  }
+
+  // Point at c
+  traces.push({
+    x: [fn.c], y: [fn.L != null ? fn.L : 0],
+    mode: 'markers', marker: { color: COLOUR.tangent, size: 8, symbol: 'circle-open', line: { width: 2 } },
+    name: `c = ${fn.c}`, hoverinfo: 'skip', showlegend: false,
+  });
+
+  Plotly.react('plot-limits', traces, {
+    ...LAYOUT_BASE,
+    xaxis: { ...LAYOUT_BASE.xaxis, range: fn.xRange, title: 'x' },
+    yaxis: { ...LAYOUT_BASE.yaxis, range: fn.yRange, title: 'f(x)' },
+  }, PLOT_CFG);
+
+  const readout = document.getElementById('lim-readout');
+  const parts = [`ε = <span class="hl">${eps.toFixed(3)}</span>`];
+  if (fn.L != null) {
+    parts.push(`largest δ that works: <span class="hl">${delta != null ? delta.toFixed(4) : '—'}</span>`);
+    parts.push(`L = ${fn.L}`);
+  } else {
+    parts.push(`<span class="hl2">no finite δ works — the limit does not exist.</span>`);
+  }
+  parts.push(`<br>${fn.note}`);
+  readout.innerHTML = parts.join(' &nbsp;·&nbsp; ');
+}
+
+function initLimits() {
+  const pills = document.getElementById('lim-fn-pills');
+  LIMIT_FNS.forEach((fn, idx) => {
+    const b = document.createElement('button');
+    b.textContent = fn.name;
+    if (idx === 0) b.classList.add('active');
+    b.addEventListener('click', () => {
+      limState.fn = fn;
+      pills.querySelectorAll('button').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      renderLimit();
+    });
+    pills.appendChild(b);
+  });
+
+  const slider = document.getElementById('eps-slider');
+  const label = document.getElementById('eps-val');
+  slider.addEventListener('input', () => {
+    limState.eps = parseFloat(slider.value);
+    label.textContent = limState.eps.toFixed(3);
+    renderLimit();
+  });
+
+  renderLimit();
+}
+
+// ==================================================================
+//  Section 2 — Derivative as a limit
+// ==================================================================
+
+const DERIV_FNS = [
+  {
+    id: 'sq', name: 'x²',
+    f: x => x * x,
+    df: x => 2 * x,
+    dfSym: "f'(x) = 2x",
+    xRange: [-3.5, 3.5], yRange: [-2, 10],
+  },
+  {
+    id: 'sin', name: 'sin(x)',
+    f: x => Math.sin(x),
+    df: x => Math.cos(x),
+    dfSym: "f'(x) = cos(x)",
+    xRange: [-Math.PI, Math.PI], yRange: [-1.5, 1.5],
+  },
+  {
+    id: 'exp', name: 'eˣ',
+    f: x => Math.exp(x),
+    df: x => Math.exp(x),
+    dfSym: "f'(x) = eˣ",
+    xRange: [-2.5, 2], yRange: [-0.5, 7.5],
+  },
+  {
+    id: 'ln', name: 'ln(x)',
+    f: x => x > 0 ? Math.log(x) : null,
+    df: x => x > 0 ? 1 / x : null,
+    dfSym: "f'(x) = 1/x",
+    xRange: [0.1, 4], yRange: [-2.5, 1.6], aMin: 0.3, aMax: 3.5,
+  },
+  {
+    id: 'recip', name: '1/x',
+    f: x => x !== 0 ? 1 / x : null,
+    df: x => x !== 0 ? -1 / (x * x) : null,
+    dfSym: "f'(x) = −1/x²",
+    xRange: [0.2, 4], yRange: [-1, 5], aMin: 0.3, aMax: 3.5,
+  },
+];
+
+const dvState = { fn: DERIV_FNS[0], a: 1, h: 1.0 };
+
+function renderDeriv() {
+  const fn = dvState.fn;
+  const a = dvState.a;
+  const h = dvState.h;
+  const xs = linspace(fn.xRange[0], fn.xRange[1], 600);
+  const ys = xs.map(x => fn.f(x));
+
+  const fa = fn.f(a);
+  const faph = fn.f(a + h);
+  const secantSlope = (faph - fa) / h;
+  const tangentSlope = fn.df(a);
+
+  const traces = [];
+
+  // Function
+  traces.push({
+    x: xs, y: clamp(ys, fn.yRange[0] - 5, fn.yRange[1] + 5),
+    mode: 'lines', line: { color: COLOUR.fn, width: 2.5 },
+    name: fn.name, connectgaps: false,
+  });
+
+  // Tangent line at a
+  if (isFinite(tangentSlope)) {
+    const tx = [fn.xRange[0], fn.xRange[1]];
+    const ty = tx.map(x => fa + tangentSlope * (x - a));
+    traces.push({
+      x: tx, y: ty,
+      mode: 'lines', line: { color: COLOUR.tangent, width: 1.5, dash: 'dot' },
+      name: `tangent: slope ${tangentSlope.toFixed(3)}`,
+    });
+  }
+
+  // Secant line through (a, fa) and (a+h, faph)
+  if (isFinite(secantSlope)) {
+    const sx = [fn.xRange[0], fn.xRange[1]];
+    const sy = sx.map(x => fa + secantSlope * (x - a));
+    traces.push({
+      x: sx, y: sy,
+      mode: 'lines', line: { color: COLOUR.secant, width: 2 },
+      name: `secant: slope ${secantSlope.toFixed(3)}`,
+    });
+  }
+
+  // Markers
+  traces.push({
+    x: [a, a + h], y: [fa, faph],
+    mode: 'markers', marker: { color: [COLOUR.tangent, COLOUR.secant], size: 9 },
+    name: 'points', hoverinfo: 'x+y', showlegend: false,
+  });
+
+  Plotly.react('plot-deriv', traces, {
+    ...LAYOUT_BASE,
+    xaxis: { ...LAYOUT_BASE.xaxis, range: fn.xRange, title: 'x' },
+    yaxis: { ...LAYOUT_BASE.yaxis, range: fn.yRange, title: 'f(x)' },
+  }, PLOT_CFG);
+
+  const err = isFinite(tangentSlope) ? secantSlope - tangentSlope : NaN;
+  document.getElementById('dv-readout').innerHTML =
+    `a = <span class="hl">${a.toFixed(3)}</span> &nbsp;·&nbsp; h = <span class="hl">${h.toExponential(3)}</span> &nbsp;·&nbsp; ` +
+    `secant slope = <span class="hl">${isFinite(secantSlope) ? secantSlope.toFixed(6) : '—'}</span> &nbsp;·&nbsp; ` +
+    `f′(a) = <span class="hl2">${isFinite(tangentSlope) ? tangentSlope.toFixed(6) : '—'}</span> &nbsp;·&nbsp; ` +
+    `error = <span class="hl2">${isFinite(err) ? err.toExponential(3) : '—'}</span><br>${fn.dfSym}`;
+}
+
+function initDeriv() {
+  const pills = document.getElementById('dv-fn-pills');
+  DERIV_FNS.forEach((fn, idx) => {
+    const b = document.createElement('button');
+    b.textContent = fn.name;
+    if (idx === 0) b.classList.add('active');
+    b.addEventListener('click', () => {
+      dvState.fn = fn;
+      // Clamp a if the function has restricted domain
+      const aMin = fn.aMin != null ? fn.aMin : -3;
+      const aMax = fn.aMax != null ? fn.aMax : 3;
+      const aSlider = document.getElementById('dv-a');
+      aSlider.min = aMin; aSlider.max = aMax;
+      if (dvState.a < aMin) dvState.a = aMin;
+      if (dvState.a > aMax) dvState.a = aMax;
+      aSlider.value = dvState.a;
+      document.getElementById('dv-a-val').textContent = dvState.a.toFixed(2);
+      pills.querySelectorAll('button').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      renderDeriv();
+    });
+    pills.appendChild(b);
+  });
+
+  const aSlider = document.getElementById('dv-a');
+  aSlider.addEventListener('input', () => {
+    dvState.a = parseFloat(aSlider.value);
+    document.getElementById('dv-a-val').textContent = dvState.a.toFixed(2);
+    renderDeriv();
+  });
+
+  const hSlider = document.getElementById('dv-h');
+  const hVal = document.getElementById('dv-h-val');
+  const updateH = () => {
+    const logh = parseFloat(hSlider.value);
+    dvState.h = Math.pow(10, logh);
+    hVal.textContent = dvState.h.toExponential(2);
+    renderDeriv();
+  };
+  hSlider.addEventListener('input', updateH);
+  updateH();
+}
+
+// ==================================================================
+//  Section 3 — Rules of differentiation
+// ==================================================================
+
+const RULES_EX = [
+  {
+    id: 'sum', name: 'Sum: x² + sin x',
+    rule: 'Sum rule',
+    f: x => x * x + Math.sin(x),
+    df: x => 2 * x + Math.cos(x),
+    parts: [
+      { name: 'u = x²', f: x => x * x },
+      { name: 'v = sin x', f: x => Math.sin(x) },
+    ],
+    dfSym: "(u + v)' = u' + v' = 2x + cos x",
+    xRange: [-3, 3], yRange: [-6, 10],
+  },
+  {
+    id: 'prod', name: 'Product: x · sin x',
+    rule: 'Product rule',
+    f: x => x * Math.sin(x),
+    df: x => Math.sin(x) + x * Math.cos(x),
+    parts: [
+      { name: 'u = x', f: x => x },
+      { name: 'v = sin x', f: x => Math.sin(x) },
+    ],
+    dfSym: "(uv)' = u'v + uv' = sin x + x cos x",
+    xRange: [-2 * Math.PI, 2 * Math.PI], yRange: [-7, 7],
+  },
+  {
+    id: 'quot', name: 'Quotient: sin x / x',
+    rule: 'Quotient rule',
+    f: x => x === 0 ? 1 : Math.sin(x) / x,
+    df: x => {
+      if (x === 0) return 0;
+      return (x * Math.cos(x) - Math.sin(x)) / (x * x);
+    },
+    parts: [
+      { name: 'u = sin x', f: x => Math.sin(x) },
+      { name: 'v = x', f: x => x },
+    ],
+    dfSym: "(u/v)' = (u'v − uv')/v² = (x cos x − sin x)/x²",
+    xRange: [-4 * Math.PI, 4 * Math.PI], yRange: [-0.6, 1.2],
+  },
+  {
+    id: 'chain', name: 'Chain: sin(x²)',
+    rule: 'Chain rule',
+    f: x => Math.sin(x * x),
+    df: x => 2 * x * Math.cos(x * x),
+    parts: [
+      { name: 'outer sin(·)', f: x => Math.sin(x * x) },
+    ],
+    dfSym: "(u∘v)' = u'(v)·v' = cos(x²) · 2x",
+    xRange: [-3, 3], yRange: [-7, 7],
+  },
+  {
+    id: 'chainExp', name: 'Chain: exp(−x²)',
+    rule: 'Chain rule',
+    f: x => Math.exp(-x * x),
+    df: x => -2 * x * Math.exp(-x * x),
+    parts: [],
+    dfSym: "(exp(g))' = exp(g)·g' = exp(−x²)·(−2x)",
+    xRange: [-3, 3], yRange: [-1.0, 1.2],
+  },
+];
+
+const rulesState = { ex: RULES_EX[0] };
+
+function renderRules() {
+  const ex = rulesState.ex;
+  const xs = linspace(ex.xRange[0], ex.xRange[1], 700);
+  const ys = xs.map(x => ex.f(x));
+  const dys = xs.map(x => ex.df(x));
+
+  const traces = [];
+  traces.push({
+    x: xs, y: clamp(ys, ex.yRange[0] - 5, ex.yRange[1] + 5),
+    mode: 'lines', line: { color: COLOUR.fn, width: 2.5 },
+    name: `f(x)  —  ${ex.name.split(': ')[1] || ex.name}`,
+    connectgaps: false,
+  });
+  traces.push({
+    x: xs, y: clamp(dys, ex.yRange[0] - 5, ex.yRange[1] + 5),
+    mode: 'lines', line: { color: COLOUR.deriv, width: 2 },
+    name: `f′(x)`,
+    connectgaps: false,
+  });
+  ex.parts.forEach((p, i) => {
+    const py = xs.map(x => p.f(x));
+    traces.push({
+      x: xs, y: clamp(py, ex.yRange[0] - 5, ex.yRange[1] + 5),
+      mode: 'lines', line: { color: i === 0 ? '#ffc86c' : '#c86cff', width: 1.2, dash: 'dot' },
+      name: p.name, connectgaps: false, opacity: 0.7,
+    });
+  });
+
+  Plotly.react('plot-rules', traces, {
+    ...LAYOUT_BASE,
+    xaxis: { ...LAYOUT_BASE.xaxis, range: ex.xRange, title: 'x' },
+    yaxis: { ...LAYOUT_BASE.yaxis, range: ex.yRange, title: 'value' },
+  }, PLOT_CFG);
+
+  document.getElementById('rules-readout').innerHTML =
+    `<span class="hl">${ex.rule}</span> &nbsp;·&nbsp; ${ex.dfSym}`;
+}
+
+function initRules() {
+  const pills = document.getElementById('rules-pills');
+  RULES_EX.forEach((ex, idx) => {
+    const b = document.createElement('button');
+    b.textContent = ex.name;
+    if (idx === 0) b.classList.add('active');
+    b.addEventListener('click', () => {
+      rulesState.ex = ex;
+      pills.querySelectorAll('button').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      renderRules();
+    });
+    pills.appendChild(b);
+  });
+  renderRules();
+}
+
+// ==================================================================
+//  Section 4 — L'Hopital's rule
+// ==================================================================
+
+const LH_EX = [
+  {
+    id: 'sinc',
+    name: 'sin x / x  at 0  (0/0)',
+    form: '0/0',
+    c: 0,
+    num: { f: x => Math.sin(x), df: x => Math.cos(x), name: 'sin x', dname: 'cos x' },
+    den: { f: x => x, df: x => 1, name: 'x', dname: '1' },
+    xRange: [-1, 1], yRange: [-0.2, 1.3],
+    L: 1,
+  },
+  {
+    id: '1mcos',
+    name: '(1 − cos x) / x²  at 0  (0/0)',
+    form: '0/0',
+    c: 0,
+    num: { f: x => 1 - Math.cos(x), df: x => Math.sin(x), name: '1 − cos x', dname: 'sin x' },
+    den: { f: x => x * x, df: x => 2 * x, name: 'x²', dname: '2x' },
+    xRange: [-1, 1], yRange: [-0.1, 0.9],
+    L: 0.5,
+    note: 'Still 0/0 after one step — apply the rule again: sin x / 2x → cos x / 2 → 1/2.',
+  },
+  {
+    id: 'logx',
+    name: 'ln(x) / x  at ∞  (∞/∞)',
+    form: '∞/∞',
+    c: Infinity,
+    num: { f: x => Math.log(x), df: x => 1 / x, name: 'ln x', dname: '1/x' },
+    den: { f: x => x, df: x => 1, name: 'x', dname: '1' },
+    xRange: [1, 50], yRange: [-0.05, 1.1],
+    L: 0,
+  },
+  {
+    id: 'expOverX',
+    name: 'eˣ / x²  at ∞  (∞/∞)',
+    form: '∞/∞',
+    c: Infinity,
+    num: { f: x => Math.exp(x), df: x => Math.exp(x), name: 'eˣ', dname: 'eˣ' },
+    den: { f: x => x * x, df: x => 2 * x, name: 'x²', dname: '2x' },
+    xRange: [1, 10], yRange: [0, 400],
+    L: Infinity,
+    note: 'Ratio of derivatives is eˣ/2x — still ∞/∞. A second application gives eˣ/2 → ∞, so the original limit is ∞ (exponential beats any polynomial).',
+  },
+];
+
+const lhState = { ex: LH_EX[0] };
+
+function renderLH() {
+  const ex = lhState.ex;
+  const xs = linspace(ex.xRange[0], ex.xRange[1], 800);
+  const r = xs.map(x => {
+    const n = ex.num.f(x), d = ex.den.f(x);
+    if (d === 0 || !isFinite(n / d)) return null;
+    return n / d;
+  });
+  const rd = xs.map(x => {
+    const n = ex.num.df(x), d = ex.den.df(x);
+    if (d === 0 || !isFinite(n / d)) return null;
+    return n / d;
+  });
+
+  const traces = [];
+  traces.push({
+    x: xs, y: clamp(r, ex.yRange[0] - 50, ex.yRange[1] + 50),
+    mode: 'lines', line: { color: COLOUR.fn, width: 2.5 },
+    name: `${ex.num.name} / ${ex.den.name}`,
+    connectgaps: false,
+  });
+  traces.push({
+    x: xs, y: clamp(rd, ex.yRange[0] - 50, ex.yRange[1] + 50),
+    mode: 'lines', line: { color: COLOUR.deriv, width: 2, dash: 'dash' },
+    name: `${ex.num.dname} / ${ex.den.dname}`,
+    connectgaps: false,
+  });
+
+  // Limiting value L (if finite)
+  if (isFinite(ex.L)) {
+    traces.push({
+      x: [ex.xRange[0], ex.xRange[1]], y: [ex.L, ex.L],
+      mode: 'lines', line: { color: COLOUR.tangent, width: 1.2, dash: 'dot' },
+      name: `L = ${ex.L}`, hoverinfo: 'skip',
+    });
+  }
+
+  Plotly.react('plot-lhopital', traces, {
+    ...LAYOUT_BASE,
+    xaxis: { ...LAYOUT_BASE.xaxis, range: ex.xRange, title: 'x' },
+    yaxis: { ...LAYOUT_BASE.yaxis, range: ex.yRange, title: 'ratio' },
+  }, PLOT_CFG);
+
+  const limitText = isFinite(ex.L) ? ex.L : (ex.L === Infinity ? '∞' : '−∞');
+  const note = ex.note ? `<br>${ex.note}` : '';
+  document.getElementById('lh-readout').innerHTML =
+    `Indeterminate form <span class="hl2">${ex.form}</span> &nbsp;·&nbsp; ` +
+    `pink curve: original ratio &nbsp;·&nbsp; green curve: ratio of derivatives &nbsp;·&nbsp; ` +
+    `limit = <span class="hl">${limitText}</span>${note}`;
+}
+
+function initLH() {
+  const pills = document.getElementById('lh-pills');
+  LH_EX.forEach((ex, idx) => {
+    const b = document.createElement('button');
+    b.textContent = ex.name;
+    if (idx === 0) b.classList.add('active');
+    b.addEventListener('click', () => {
+      lhState.ex = ex;
+      pills.querySelectorAll('button').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      renderLH();
+    });
+    pills.appendChild(b);
+  });
+  renderLH();
+}
+
+// ==================================================================
+//  Section 5 — Extrema and concavity
+// ==================================================================
+
+const EXT_EX = [
+  {
+    id: 'cubic',
+    name: 'x³ − 3x',
+    f: x => x * x * x - 3 * x,
+    df: x => 3 * x * x - 3,
+    ddf: x => 6 * x,
+    critical: [-1, 1],
+    inflection: [0],
+    xRange: [-2.5, 2.5], yRange: [-4, 4],
+  },
+  {
+    id: 'quartic',
+    name: 'x⁴ − 4x² + 1',
+    f: x => x * x * x * x - 4 * x * x + 1,
+    df: x => 4 * x * x * x - 8 * x,
+    ddf: x => 12 * x * x - 8,
+    critical: [-Math.sqrt(2), 0, Math.sqrt(2)],
+    inflection: [-Math.sqrt(2 / 3), Math.sqrt(2 / 3)],
+    xRange: [-2.5, 2.5], yRange: [-4, 5],
+  },
+  {
+    id: 'sinCos',
+    name: 'sin x + ½ cos 2x',
+    f: x => Math.sin(x) + 0.5 * Math.cos(2 * x),
+    df: x => Math.cos(x) - Math.sin(2 * x),
+    ddf: x => -Math.sin(x) - 2 * Math.cos(2 * x),
+    critical: null, // computed numerically
+    inflection: null,
+    xRange: [-2 * Math.PI, 2 * Math.PI], yRange: [-2, 2],
+  },
+  {
+    id: 'runge',
+    name: '1 / (1 + x²)',
+    f: x => 1 / (1 + x * x),
+    df: x => -2 * x / Math.pow(1 + x * x, 2),
+    ddf: x => (6 * x * x - 2) / Math.pow(1 + x * x, 3),
+    critical: [0],
+    inflection: [-1 / Math.sqrt(3), 1 / Math.sqrt(3)],
+    xRange: [-4, 4], yRange: [-0.4, 1.2],
+  },
+];
+
+const extState = { ex: EXT_EX[0] };
+
+// Numerically locate roots of g inside [a,b] by bracket scan + bisection
+function findRoots(g, a, b, N) {
+  N = N || 800;
+  const roots = [];
+  let prev = g(a);
+  for (let i = 1; i <= N; i++) {
+    const x = a + (b - a) * i / N;
+    let cur;
+    try { cur = g(x); } catch { cur = NaN; }
+    if (isFinite(prev) && isFinite(cur) && prev * cur < 0) {
+      // Bisect
+      let lo = a + (b - a) * (i - 1) / N, hi = x;
+      for (let k = 0; k < 60; k++) {
+        const mid = (lo + hi) / 2;
+        const m = g(mid);
+        if (!isFinite(m)) break;
+        if (prev * m <= 0) hi = mid; else lo = mid;
+      }
+      roots.push((lo + hi) / 2);
+    }
+    prev = cur;
+  }
+  return roots;
+}
+
+function renderExtrema() {
+  const ex = extState.ex;
+  const xs = linspace(ex.xRange[0], ex.xRange[1], 900);
+  const ys = xs.map(x => ex.f(x));
+  const dys = xs.map(x => ex.df(x));
+
+  // Compute critical & inflection if not supplied
+  const critical = ex.critical != null
+    ? ex.critical
+    : findRoots(ex.df, ex.xRange[0], ex.xRange[1]);
+  const inflection = ex.inflection != null
+    ? ex.inflection
+    : findRoots(ex.ddf, ex.xRange[0], ex.xRange[1]);
+
+  const traces = [];
+
+  // Shade regions of f' positive/negative
+  let i = 0;
+  while (i < xs.length - 1) {
+    const s = Math.sign(dys[i]);
+    let j = i;
+    while (j < xs.length - 1 && Math.sign(dys[j + 1]) === s) j++;
+    if (s !== 0) {
+      const xL = xs[i], xR = xs[j];
+      traces.push({
+        x: [xL, xL, xR, xR],
+        y: [ex.yRange[0] - 5, ex.yRange[1] + 5, ex.yRange[1] + 5, ex.yRange[0] - 5],
+        fill: 'toself',
+        fillcolor: s > 0 ? COLOUR.pos : COLOUR.neg,
+        line: { color: 'transparent' },
+        name: s > 0 ? "f' > 0  (rising)" : "f' < 0  (falling)",
+        hoverinfo: 'skip',
+        showlegend: i === 0 || (i > 0 && Math.sign(dys[i - 1]) !== s),
+      });
+    }
+    i = j + 1;
+  }
+
+  // Function
+  traces.push({
+    x: xs, y: clamp(ys, ex.yRange[0] - 5, ex.yRange[1] + 5),
+    mode: 'lines', line: { color: COLOUR.fn, width: 2.8 },
+    name: 'f(x)',
+    hovertemplate: 'x=%{x:.3f}<br>f=%{y:.3f}<br>f′=%{customdata[0]:.3f}<br>f″=%{customdata[1]:.3f}<extra></extra>',
+    customdata: xs.map(x => [ex.df(x), ex.ddf(x)]),
+    connectgaps: false,
+  });
+
+  // Derivative
+  traces.push({
+    x: xs, y: clamp(dys, ex.yRange[0] - 5, ex.yRange[1] + 5),
+    mode: 'lines', line: { color: COLOUR.deriv, width: 1.4, dash: 'dot' },
+    name: "f'(x)", opacity: 0.75, connectgaps: false,
+  });
+
+  // Critical points (red)
+  if (critical.length) {
+    traces.push({
+      x: critical, y: critical.map(x => ex.f(x)),
+      mode: 'markers',
+      marker: { color: COLOUR.critical, size: 10, symbol: 'circle', line: { color: '#fff', width: 1.5 } },
+      name: 'critical points',
+      hovertemplate: 'x=%{x:.3f}<br>f=%{y:.3f}<br>f″=%{customdata:.3f}<extra></extra>',
+      customdata: critical.map(x => ex.ddf(x)),
+    });
+  }
+
+  // Inflection points (orange)
+  if (inflection.length) {
+    traces.push({
+      x: inflection, y: inflection.map(x => ex.f(x)),
+      mode: 'markers',
+      marker: { color: COLOUR.inflection, size: 9, symbol: 'diamond', line: { color: '#fff', width: 1.5 } },
+      name: 'inflection points',
+      hovertemplate: 'x=%{x:.3f}<br>f=%{y:.3f}<extra></extra>',
+    });
+  }
+
+  Plotly.react('plot-extrema', traces, {
+    ...LAYOUT_BASE,
+    xaxis: { ...LAYOUT_BASE.xaxis, range: ex.xRange, title: 'x' },
+    yaxis: { ...LAYOUT_BASE.yaxis, range: ex.yRange, title: 'value' },
+  }, PLOT_CFG);
+
+  const classify = critical.map(x => {
+    const dd = ex.ddf(x);
+    if (dd > 1e-6) return `min at x=${x.toFixed(3)}`;
+    if (dd < -1e-6) return `max at x=${x.toFixed(3)}`;
+    return `saddle/inflection at x=${x.toFixed(3)}`;
+  });
+  document.getElementById('ext-readout').innerHTML =
+    `Critical points: <span class="hl">${classify.join(' · ') || '—'}</span><br>` +
+    `Inflection points: <span class="hl2">${inflection.map(x => 'x='+x.toFixed(3)).join(' · ') || '—'}</span>`;
+}
+
+function initExtrema() {
+  const pills = document.getElementById('ext-pills');
+  EXT_EX.forEach((ex, idx) => {
+    const b = document.createElement('button');
+    b.textContent = ex.name;
+    if (idx === 0) b.classList.add('active');
+    b.addEventListener('click', () => {
+      extState.ex = ex;
+      pills.querySelectorAll('button').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      renderExtrema();
+    });
+    pills.appendChild(b);
+  });
+  renderExtrema();
+}
+
+// ==================================================================
+//  Section 6 — Differentials and linearisation
+// ==================================================================
+
+const LIN_FNS = [
+  {
+    id: 'sin', name: 'sin x',
+    f: x => Math.sin(x), df: x => Math.cos(x),
+    xRange: [-Math.PI, Math.PI], yRange: [-1.6, 1.6],
+    aMin: -Math.PI + 0.2, aMax: Math.PI - 0.2,
+  },
+  {
+    id: 'exp', name: 'eˣ',
+    f: x => Math.exp(x), df: x => Math.exp(x),
+    xRange: [-2, 2], yRange: [-1, 8],
+    aMin: -1.8, aMax: 1.8,
+  },
+  {
+    id: 'sqrt', name: '√x',
+    f: x => x > 0 ? Math.sqrt(x) : null,
+    df: x => x > 0 ? 0.5 / Math.sqrt(x) : null,
+    xRange: [0.05, 4], yRange: [-0.5, 2.5],
+    aMin: 0.2, aMax: 3.8,
+  },
+  {
+    id: 'log', name: 'ln x',
+    f: x => x > 0 ? Math.log(x) : null,
+    df: x => x > 0 ? 1 / x : null,
+    xRange: [0.1, 4], yRange: [-2.5, 1.8],
+    aMin: 0.3, aMax: 3.8,
+  },
+];
+
+const linState = { fn: LIN_FNS[0], a: 0.5 };
+
+function renderLin() {
+  const fn = linState.fn;
+  const a = linState.a;
+  const xs = linspace(fn.xRange[0], fn.xRange[1], 600);
+  const ys = xs.map(x => fn.f(x));
+  const fa = fn.f(a);
+  const dfa = fn.df(a);
+  const ls = xs.map(x => fa + dfa * (x - a));
+  const errs = xs.map((x, i) => {
+    if (ys[i] == null) return null;
+    return ys[i] - ls[i];
+  });
+
+  const traces = [];
+  traces.push({
+    x: xs, y: clamp(ys, fn.yRange[0] - 5, fn.yRange[1] + 5),
+    mode: 'lines', line: { color: COLOUR.fn, width: 2.5 },
+    name: `f(x) = ${fn.name}`, connectgaps: false,
+  });
+  traces.push({
+    x: xs, y: clamp(ls, fn.yRange[0] - 5, fn.yRange[1] + 5),
+    mode: 'lines', line: { color: COLOUR.tangent, width: 2, dash: 'dash' },
+    name: 'L(x) = f(a) + f′(a)(x−a)',
+  });
+  traces.push({
+    x: [a], y: [fa],
+    mode: 'markers',
+    marker: { color: '#fff', size: 10, line: { color: COLOUR.tangent, width: 2 } },
+    name: `a = ${a.toFixed(3)}`,
+  });
+
+  Plotly.react('plot-linear', traces, {
+    ...LAYOUT_BASE,
+    xaxis: { ...LAYOUT_BASE.xaxis, range: fn.xRange, title: 'x' },
+    yaxis: { ...LAYOUT_BASE.yaxis, range: fn.yRange, title: 'value' },
+  }, PLOT_CFG);
+
+  // Error plot
+  const errTrace = [{
+    x: xs, y: errs,
+    mode: 'lines', line: { color: COLOUR.err, width: 2 },
+    name: 'f(x) − L(x)',
+    fill: 'tozeroy', fillcolor: 'rgba(255,200,108,0.12)',
+    connectgaps: false,
+  }, {
+    x: [a], y: [0],
+    mode: 'markers',
+    marker: { color: '#fff', size: 8, line: { color: COLOUR.err, width: 2 } },
+    name: 'a', showlegend: false,
+  }];
+
+  Plotly.react('plot-linear-err', errTrace, {
+    ...LAYOUT_BASE,
+    margin: { l: 50, r: 20, t: 20, b: 35 },
+    xaxis: { ...LAYOUT_BASE.xaxis, range: fn.xRange, title: 'x' },
+    yaxis: { ...LAYOUT_BASE.yaxis, title: 'error', zeroline: true },
+  }, PLOT_CFG);
+
+  document.getElementById('lin-readout').innerHTML =
+    `a = <span class="hl">${a.toFixed(3)}</span> &nbsp;·&nbsp; ` +
+    `f(a) = <span class="hl">${fa != null && isFinite(fa) ? fa.toFixed(4) : '—'}</span> &nbsp;·&nbsp; ` +
+    `f′(a) = <span class="hl">${dfa != null && isFinite(dfa) ? dfa.toFixed(4) : '—'}</span> &nbsp;·&nbsp; ` +
+    `L(x) = <span class="hl2">${fa.toFixed(3)} + ${dfa.toFixed(3)}·(x − ${a.toFixed(3)})</span>`;
+}
+
+function initLin() {
+  const pills = document.getElementById('lin-pills');
+  LIN_FNS.forEach((fn, idx) => {
+    const b = document.createElement('button');
+    b.textContent = fn.name;
+    if (idx === 0) b.classList.add('active');
+    b.addEventListener('click', () => {
+      linState.fn = fn;
+      const aSlider = document.getElementById('lin-a');
+      aSlider.min = fn.aMin; aSlider.max = fn.aMax;
+      if (linState.a < fn.aMin) linState.a = fn.aMin;
+      if (linState.a > fn.aMax) linState.a = fn.aMax;
+      aSlider.value = linState.a;
+      document.getElementById('lin-a-val').textContent = linState.a.toFixed(2);
+      pills.querySelectorAll('button').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      renderLin();
+    });
+    pills.appendChild(b);
+  });
+
+  const aSlider = document.getElementById('lin-a');
+  aSlider.min = LIN_FNS[0].aMin;
+  aSlider.max = LIN_FNS[0].aMax;
+  aSlider.value = linState.a;
+  document.getElementById('lin-a-val').textContent = linState.a.toFixed(2);
+  aSlider.addEventListener('input', () => {
+    linState.a = parseFloat(aSlider.value);
+    document.getElementById('lin-a-val').textContent = linState.a.toFixed(2);
+    renderLin();
+  });
+  renderLin();
+}
+
+// ==================================================================
+//  Top-level section navigation
+// ==================================================================
+
+const SECTIONS = [
+  { id: 'card-limits', label: '1. Limits' },
+  { id: 'card-deriv', label: '2. Derivative' },
+  { id: 'card-rules', label: '3. Rules' },
+  { id: 'card-lhopital', label: "4. L'Hôpital" },
+  { id: 'card-extrema', label: '5. Extrema' },
+  { id: 'card-linear', label: '6. Linearisation' },
+];
+
+function initNav() {
+  const nav = document.getElementById('section-nav');
+  SECTIONS.forEach((s, idx) => {
+    const b = document.createElement('button');
+    b.textContent = s.label;
+    if (idx === 0) b.classList.add('active');
+    b.addEventListener('click', () => {
+      document.getElementById(s.id).scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    nav.appendChild(b);
+  });
+
+  // Highlight active section on scroll
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        nav.querySelectorAll('button').forEach((btn, i) => {
+          btn.classList.toggle('active', SECTIONS[i].id === e.target.id);
+        });
+      }
+    });
+  }, { rootMargin: '-40% 0px -50% 0px' });
+  SECTIONS.forEach(s => observer.observe(document.getElementById(s.id)));
+}
+
+// ==================================================================
+//  Boot
+// ==================================================================
+
+window.addEventListener('load', () => {
+  initNav();
+  initLimits();
+  initDeriv();
+  initRules();
+  initLH();
+  initExtrema();
+  initLin();
+});
+</script>
+</body>
+</html>
